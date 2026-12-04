@@ -1,0 +1,42 @@
+x-app: &app
+  build: .
+  environment: &app-environment
+    DATABASE_URL: postgresql://scheduler:scheduler@db:5432/scheduler
+  depends_on:
+    db:
+      condition: service_healthy
+
+x-worker: &worker
+  <<: *app
+  command: ["python", "-u", "worker.py"]
+  environment:
+    <<: *app-environment
+    SCHEDULER_DEMO_DELAY: "${SCHEDULER_DEMO_DELAY:-8}"
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: scheduler
+      POSTGRES_USER: scheduler
+      POSTGRES_PASSWORD: scheduler
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scheduler -d scheduler -h localhost"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+  api:
+    <<: *app
+    command: ["uvicorn", "api:app", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:8000:8000"
+  worker:
+    <<: *worker
+  worker2:
+    <<: *worker
+
+volumes:
+  db-data:

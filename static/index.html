@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Планировщик задач</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>Планировщик задач</h1>
+  <div class="workspace">
+    <section aria-labelledby="create-title">
+      <h2 id="create-title">Новая задача</h2>
+      <form id="task-form">
+        <label>Операция
+          <select name="operation">
+            <option value="text_stats">Статистика текста</option>
+            <option value="word_search">Поиск слова</option>
+            <option value="sha256">Контрольная сумма SHA-256</option>
+          </select>
+        </label>
+        <label>Текст
+          <textarea name="input_text" rows="7" maxlength="100000" required></textarea>
+        </label>
+        <label id="search-field" hidden>Искомое слово
+          <input name="search_word" maxlength="100" disabled>
+        </label>
+        <div class="pair">
+          <label>Приоритет
+            <select name="priority">
+              <option value="low">Низкий</option>
+              <option value="normal" selected>Обычный</option>
+              <option value="high">Высокий</option>
+            </select>
+          </label>
+          <label>Дедлайн (местное время)
+            <input type="datetime-local" name="deadline_at" required>
+          </label>
+        </div>
+        <button type="submit">Поставить в очередь</button>
+        <p id="form-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <div class="results">
+      <section aria-labelledby="detail-title">
+        <h2 id="detail-title">Результат задачи</h2>
+        <div id="task-detail" role="status">Выберите задачу из списка или создайте новую.</div>
+      </section>
+      <section aria-labelledby="list-title">
+        <h2 id="list-title">Последние задачи</h2>
+        <p id="list-error" role="alert" hidden></p>
+        <ul id="task-list"></ul>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>
